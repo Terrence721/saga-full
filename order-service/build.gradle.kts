@@ -62,7 +62,6 @@ tasks.jacocoTestReport {
 
 
 // Opt-in (pass -Pnullaway, ideally on a JDK 21 toolchain): runs ErrorProne + NullAway.
-// Experimental due JDK 25 / Error Prone compatibility - hence continue-on-error in CI.
 if (project.hasProperty("nullaway")) {
     java {
         toolchain {
@@ -71,9 +70,9 @@ if (project.hasProperty("nullaway")) {
     }
     dependencies {
         annotationProcessor("com.google.errorprone:error_prone_core:2.43.0")
-        annotationProcessor("com.uber.nullaway:nullaway:0.13.1")
+        annotationProcessor("com.uber.nullaway:nullaway:0.14.3")
     }
-    tasks.withType<JavaCompile> {
+    tasks.named<JavaCompile>("compileJava") {
         options.isFork = true
         options.forkOptions.jvmArgs!!.add("--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED")
         options.forkOptions.jvmArgs!!.add("--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED")
@@ -85,6 +84,7 @@ if (project.hasProperty("nullaway")) {
         options.forkOptions.jvmArgs!!.add("--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED")
         options.forkOptions.jvmArgs!!.add("--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED")
         options.forkOptions.jvmArgs!!.add("--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED")
+        options.forkOptions.jvmArgs!!.add("--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED")
         options.compilerArgs.addAll(listOf(
             "-XDcompilePolicy=simple",
             "--should-stop=ifError=FLOW",
