@@ -3,6 +3,7 @@ package com.example.saga.order.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.example.saga.order.domain.OutboxRecord;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -19,6 +20,7 @@ public class OutboxRecordFactory {
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
+    @Autowired
     public OutboxRecordFactory(ObjectMapper objectMapper) {
         this(objectMapper, Clock.systemUTC());
     }
