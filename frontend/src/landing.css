@@ -534,6 +534,24 @@
   transition: transform 180ms ease;
 }
 
+.menu-card-body > .quantity-control {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+  padding-top: 12px;
+  width: 100%;
+}
+
+.menu-card-body > .quantity-control button {
+  height: auto;
+  padding: 6px 0;
+  font-size: 15px;
+}
+
+.menu-card-body > .quantity-control span {
+  font-weight: 600;
+}
+
 .menu-card-body > button:hover span {
   transform: rotate(90deg);
 }

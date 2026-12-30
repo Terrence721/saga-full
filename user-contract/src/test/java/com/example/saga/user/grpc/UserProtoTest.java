@@ -5,6 +5,7 @@ import com.google.protobuf.ExtensionRegistry;
 import com.google.protobuf.ExtensionRegistryLite;
 import org.junit.jupiter.api.Test;
 
+// cspell:ignore assertj
 import static org.assertj.core.api.Assertions.assertThat;
 
 class UserProtoTest {
