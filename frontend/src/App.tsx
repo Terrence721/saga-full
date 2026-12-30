@@ -361,7 +361,10 @@ export default function App() {
         </div>
 
         <div className="menu-grid landing-menu-grid" role="tabpanel">
-          {visibleMenu.map((item, index) => (
+          {visibleMenu.map((item, index) => {
+            const quantity =
+              cart.find((line) => line.item.id === item.id)?.quantity ?? 0
+            return (
             <article
               className={`menu-card ${item.image ? "with-image" : ""}`}
               key={item.id}
@@ -378,13 +381,37 @@ export default function App() {
                   <strong>{formatPrice(item.price)}</strong>
                 </div>
                 <p>{item.description}</p>
-                <button type="button" onClick={() => addToCart(item)}>
-                  Add to pickup order
-                  <span aria-hidden="true">+</span>
-                </button>
+                {quantity === 0 ? (
+                  <button type="button" onClick={() => addToCart(item)}>
+                    Add to pickup order
+                    <span aria-hidden="true">+</span>
+                  </button>
+                ) : (
+                  <div
+                    className="quantity-control"
+                    aria-label={`${item.name} quantity`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.id, -1)}
+                      aria-label={`Remove one ${item.name}`}
+                    >
+                      −
+                    </button>
+                    <span>{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.id, 1)}
+                      aria-label={`Add one ${item.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
+                )}
               </div>
             </article>
-          ))}
+            )
+          })}
         </div>
       </section>
 
