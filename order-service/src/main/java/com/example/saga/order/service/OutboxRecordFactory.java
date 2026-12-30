@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.example.saga.order.domain.OutboxRecord;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 // Owns the one piece of policy every outbox row needs regardless of which event
@@ -16,9 +17,15 @@ import java.time.LocalDateTime;
 public class OutboxRecordFactory {
 
     private final ObjectMapper objectMapper;
+    private final Clock clock;
 
     public OutboxRecordFactory(ObjectMapper objectMapper) {
+        this(objectMapper, Clock.systemUTC());
+    }
+
+    OutboxRecordFactory(ObjectMapper objectMapper, Clock clock) {
         this.objectMapper = objectMapper;
+        this.clock = clock;
     }
 
     public OutboxRecord create(String aggregateId, String eventType, Object event) {
@@ -34,7 +41,7 @@ public class OutboxRecordFactory {
                 .aggregateId(aggregateId)
                 .eventType(eventType)
                 .payload(payload)
-                .createdTime(LocalDateTime.now())
+                .createdTime(LocalDateTime.now(clock))
                 .build();
     }
 }
