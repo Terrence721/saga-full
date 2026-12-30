@@ -41,6 +41,7 @@
     "vitest": "^5.0.5"
   },
   "resolutions": {
-    "node-gyp": "13.2.0"
+    "node-gyp": "13.2.0",
+    "semver": "7.8.6"
   }
 }
