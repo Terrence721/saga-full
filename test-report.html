@@ -1881,7 +1881,7 @@
     <td>com.example.saga.restaurant.RestaurantServiceApplicationConstructorTest</td>
     <td>applicationCanBeInstantiated()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.076s</td>
+    <td>0.09s</td>
     <td></td>
 </tr>
 <tr>
@@ -1889,7 +1889,7 @@
     <td>com.example.saga.restaurant.RestaurantServiceApplicationTests</td>
     <td>contextLoads()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.218s</td>
+    <td>0.223s</td>
     <td></td>
 </tr>
 <tr>
@@ -1897,23 +1897,23 @@
     <td>com.example.saga.restaurant.RestaurantServiceApplicationTests</td>
     <td>dataSqlSeedsInventory_onARealBoot()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.055s</td>
+    <td>0.079s</td>
     <td></td>
 </tr>
 <tr>
     <td>restaurant-service</td>
     <td>com.example.saga.restaurant.architecture.ArchitectureRulesTest</td>
-    <td>noDeepInheritance</td>
+    <td>noDeepInheritance()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>1.964s</td>
+    <td>0.006s</td>
     <td></td>
 </tr>
 <tr>
     <td>restaurant-service</td>
     <td>com.example.saga.restaurant.architecture.ArchitectureRulesTest</td>
-    <td>smallInterfaces</td>
+    <td>smallInterfaces()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.0s</td>
+    <td>0.001s</td>
     <td></td>
 </tr>
 <tr>
@@ -1921,7 +1921,7 @@
     <td>com.example.saga.restaurant.controller.MenuControllerTest</td>
     <td>list_returnsAvailableItems()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.282s</td>
+    <td>0.244s</td>
     <td></td>
 </tr>
 <tr>
@@ -1929,7 +1929,7 @@
     <td>com.example.saga.restaurant.integration.RestaurantSagaIntegrationTest</td>
     <td>approvedPathCreatesPreparingTicketAndApprovedOutbox()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.109s</td>
+    <td>0.197s</td>
     <td></td>
 </tr>
 <tr>
@@ -1937,7 +1937,7 @@
     <td>com.example.saga.restaurant.integration.RestaurantSagaIntegrationTest</td>
     <td>insufficientStockCreatesRejectedTicketAndRejectedOutbox()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.02s</td>
+    <td>0.051s</td>
     <td></td>
 </tr>
 <tr>
@@ -1945,7 +1945,7 @@
     <td>com.example.saga.restaurant.repository.InventoryItemRepositoryTest</td>
     <td>findById_returnsEmpty_whenItemCodeUnknown()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.009s</td>
+    <td>0.014s</td>
     <td></td>
 </tr>
 <tr>
@@ -1961,7 +1961,7 @@
     <td>com.example.saga.restaurant.repository.OutboxRepositoryTest</td>
     <td>findByOrderByCreatedTimeAsc_returnsEmpty_whenNoRecords()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.011s</td>
+    <td>0.01s</td>
     <td></td>
 </tr>
 <tr>
@@ -1969,7 +1969,7 @@
     <td>com.example.saga.restaurant.repository.OutboxRepositoryTest</td>
     <td>findByOrderByCreatedTimeAsc_returnsOldestFirst_upToPageSize()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.026s</td>
+    <td>0.033s</td>
     <td></td>
 </tr>
 <tr>
@@ -1985,7 +1985,7 @@
     <td>com.example.saga.restaurant.repository.RestaurantTicketRepositoryTest</td>
     <td>existsByOrderId_returnsTrue_whenTicketExists()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.017s</td>
+    <td>0.015s</td>
     <td></td>
 </tr>
 <tr>
@@ -1993,7 +1993,7 @@
     <td>com.example.saga.restaurant.repository.RestaurantTicketRepositoryTest</td>
     <td>save_rejectsDuplicateOrderId()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.026s</td>
+    <td>0.025s</td>
     <td></td>
 </tr>
 <tr>
@@ -2001,7 +2001,7 @@
     <td>com.example.saga.restaurant.service.KafkaErrorHandlerConfigTest</td>
     <td>kafkaErrorHandler_recoversImmediatelyForIllegalArgumentException()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.211s</td>
+    <td>0.24s</td>
     <td></td>
 </tr>
 <tr>
@@ -2017,7 +2017,7 @@
     <td>com.example.saga.restaurant.service.MenuServiceTest</td>
     <td>listAvailable_filtersUnavailable()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.125s</td>
+    <td>0.126s</td>
     <td></td>
 </tr>
 <tr>
@@ -2025,7 +2025,7 @@
     <td>com.example.saga.restaurant.service.OutboxPublisherServiceTest</td>
     <td>publishPendingOutboxRecords_doesNothing_whenNoRecords()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.003s</td>
+    <td>0.002s</td>
     <td></td>
 </tr>
 <tr>
@@ -2033,7 +2033,7 @@
     <td>com.example.saga.restaurant.service.OutboxPublisherServiceTest</td>
     <td>publishPendingOutboxRecords_leavesRecordForRetryAndRestoresInterruptFlag_onInterrupt()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.176s</td>
+    <td>0.168s</td>
     <td></td>
 </tr>
 <tr>
@@ -2041,7 +2041,7 @@
     <td>com.example.saga.restaurant.service.OutboxPublisherServiceTest</td>
     <td>publishPendingOutboxRecords_leavesRecordForRetry_onFailure()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.006s</td>
+    <td>0.009s</td>
     <td></td>
 </tr>
 <tr>
@@ -2049,7 +2049,7 @@
     <td>com.example.saga.restaurant.service.OutboxPublisherServiceTest</td>
     <td>publishPendingOutboxRecords_leavesRecordForRetry_onTimeout()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.06s</td>
+    <td>0.063s</td>
     <td></td>
 </tr>
 <tr>
@@ -2057,7 +2057,7 @@
     <td>com.example.saga.restaurant.service.OutboxPublisherServiceTest</td>
     <td>publishPendingOutboxRecords_routesToApprovedTopic_forRestaurantApprovedEvent()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.291s</td>
+    <td>0.256s</td>
     <td></td>
 </tr>
 <tr>
@@ -2089,7 +2089,7 @@
     <td>com.example.saga.restaurant.service.OutboxRecordFactoryTest</td>
     <td>create_throwsIllegalStateException_whenSerializationFails()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.007s</td>
+    <td>0.005s</td>
     <td></td>
 </tr>
 <tr>
@@ -2097,7 +2097,7 @@
     <td>com.example.saga.restaurant.service.RestaurantConsumerConfigTest</td>
     <td>onPaymentProcessed_deserializesPayloadAndDelegatesToProcessRestaurantStep()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.081s</td>
+    <td>0.075s</td>
     <td></td>
 </tr>
 <tr>
@@ -2105,7 +2105,7 @@
     <td>com.example.saga.restaurant.service.RestaurantInventoryServiceConcurrencyTest</td>
     <td>verifyAndDeductStock_serializesConcurrentRequestsForTheSameItem_soStockNeverOversells()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.028s</td>
+    <td>0.025s</td>
     <td></td>
 </tr>
 <tr>
@@ -2113,7 +2113,7 @@
     <td>com.example.saga.restaurant.service.RestaurantInventoryServiceTest</td>
     <td>verifyAndDeductStock_returnsAllocatedAndDeducts_whenEnoughStock()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.0s</td>
+    <td>0.002s</td>
     <td></td>
 </tr>
 <tr>
@@ -2121,7 +2121,7 @@
     <td>com.example.saga.restaurant.service.RestaurantInventoryServiceTest</td>
     <td>verifyAndDeductStock_returnsInsufficientStock_whenNotEnough()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.074s</td>
+    <td>0.078s</td>
     <td></td>
 </tr>
 <tr>
@@ -2129,7 +2129,7 @@
     <td>com.example.saga.restaurant.service.RestaurantInventoryServiceTest</td>
     <td>verifyAndDeductStock_returnsItemNotFound_whenItemCodeBlank()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.0s</td>
+    <td>0.001s</td>
     <td></td>
 </tr>
 <tr>
@@ -2137,7 +2137,7 @@
     <td>com.example.saga.restaurant.service.RestaurantInventoryServiceTest</td>
     <td>verifyAndDeductStock_returnsItemNotFound_whenItemCodeNull()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.001s</td>
+    <td>0.0s</td>
     <td></td>
 </tr>
 <tr>
@@ -2145,7 +2145,7 @@
     <td>com.example.saga.restaurant.service.RestaurantInventoryServiceTest</td>
     <td>verifyAndDeductStock_returnsItemNotFound_whenItemCodeUnknown()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.002s</td>
+    <td>0.001s</td>
     <td></td>
 </tr>
 <tr>
@@ -2153,7 +2153,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_createsPreparingTicketAndApprovedOutbox_whenAllocated()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.004s</td>
+    <td>0.005s</td>
     <td></td>
 </tr>
 <tr>
@@ -2161,7 +2161,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_createsRejectedTicketAndRejectedOutbox_whenInsufficientStock()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.13s</td>
+    <td>0.123s</td>
     <td></td>
 </tr>
 <tr>
@@ -2169,7 +2169,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_createsRejectedTicketAndRejectedOutbox_whenItemNotFound()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.004s</td>
+    <td>0.005s</td>
     <td></td>
 </tr>
 <tr>
@@ -2177,7 +2177,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_createsRejectedTicketAndRejectedOutbox_whenPaymentFailed()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.005s</td>
+    <td>0.004s</td>
     <td></td>
 </tr>
 <tr>
@@ -2185,7 +2185,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_skipsDuplicate_whenTicketAlreadyExists()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.001s</td>
+    <td>0.002s</td>
     <td></td>
 </tr>
 <tr>
@@ -2193,7 +2193,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_throwsIllegalArgumentException_whenAmountNotPositive()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.003s</td>
+    <td>0.004s</td>
     <td></td>
 </tr>
 <tr>
@@ -2201,7 +2201,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_throwsIllegalArgumentException_whenCustomerIdIsNull()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.002s</td>
+    <td>0.004s</td>
     <td></td>
 </tr>
 <tr>
@@ -2217,7 +2217,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_throwsIllegalArgumentException_whenOrderIdIsNull()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.002s</td>
+    <td>0.003s</td>
     <td></td>
 </tr>
 <tr>
@@ -2225,7 +2225,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_throwsIllegalArgumentException_whenQuantityNotPositive()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.002s</td>
+    <td>0.001s</td>
     <td></td>
 </tr>
 <tr>
@@ -2233,7 +2233,7 @@
     <td>com.example.saga.restaurant.service.RestaurantServiceTest</td>
     <td>processRestaurantStep_throwsIllegalArgumentException_whenStatusIsNull()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.002s</td>
+    <td>0.004s</td>
     <td></td>
 </tr>
 <tr>
