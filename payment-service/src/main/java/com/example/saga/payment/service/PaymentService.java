@@ -39,7 +39,7 @@ public class PaymentService {
         this.maxAmount = maxAmount;
     }
 
-    @SuppressWarnings("null") // orderId() is always a real, non-null UUID from a real event.
+    // orderId() is always a real, non-null UUID from a real event.
     @Transactional
     public void processPaymentSaga(OrderCreatedEvent event) {
         validate(event);

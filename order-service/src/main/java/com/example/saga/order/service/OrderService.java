@@ -36,7 +36,7 @@ public class OrderService {
         this.orderUpdatePublisher = orderUpdatePublisher;
     }
 
-    @SuppressWarnings("null") // Spring Data's save() never returns null; it throws on failure instead.
+    // Spring Data's save() never returns null; it throws on failure instead.
     @Transactional
     public Order createOrder(CreateOrderRequest request) {
         validateCreateOrderRequest(request);

@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-@SuppressWarnings({"unchecked", "null"}) // test fixtures/mocks here are always real, non-null values.
+@SuppressWarnings("unchecked") // generic KafkaTemplate/ArgumentMatcher casts in the verify() calls.
 class OutboxPublisherServiceTest {
 
     @Mock

@@ -107,7 +107,7 @@ public class RestaurantService {
         }
     }
 
-    @SuppressWarnings("null") // Spring Data's save() never returns null; it throws on failure instead.
+    // Spring Data's save() never returns null; it throws on failure instead.
     private RestaurantTicket createAndSaveTicket(UUID orderId, RestaurantTicketStatus status) {
         RestaurantTicket newTicket = RestaurantTicket.builder()
                 .orderId(orderId)
@@ -117,7 +117,7 @@ public class RestaurantService {
         return savedTicket;
     }
 
-    @SuppressWarnings("null") // OutboxRecordFactory.create() never returns null; it throws on failure instead.
+    // OutboxRecordFactory.create() never returns null; it throws on failure instead.
     private void saveRestaurantTicketOutbox(RestaurantEvent event, String eventType) {
         OutboxRecord outbox = outboxRecordFactory.create(event.orderId().toString(), eventType, event);
         outboxRepository.save(outbox);
