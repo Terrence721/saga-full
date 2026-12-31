@@ -10,7 +10,7 @@ import com.example.saga.reservation.dto.RestaurantRejectedEvent;
 import com.example.saga.reservation.repository.OutboxRepository;
 import com.example.saga.reservation.repository.ReservationRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

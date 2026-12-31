@@ -3,7 +3,7 @@ package com.example.saga.restaurant.repository;
 import com.example.saga.restaurant.domain.OutboxRecord;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDateTime;
@@ -12,7 +12,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
-@SuppressWarnings("null") // test fixtures/mocks here are always real, non-null values.
 class OutboxRepositoryTest {
 
     @Autowired
@@ -42,7 +41,7 @@ class OutboxRepositoryTest {
         List<OutboxRecord> batch = outboxRepository.findByOrderByCreatedTimeAsc(PageRequest.of(0, 10));
 
         assertThat(batch).hasSize(10);
-        assertThat(batch).extracting(OutboxRecord::getAggregateId)
+        assertThat(batch).extracting(outbox -> outbox.getAggregateId())
                 .containsExactly(
                         "order-0", "order-1", "order-2", "order-3", "order-4",
                         "order-5", "order-6", "order-7", "order-8", "order-9");

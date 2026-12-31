@@ -3,7 +3,7 @@ package com.example.saga.gateway.config;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.HttpHeaders;
@@ -28,13 +28,12 @@ import org.springframework.beans.factory.annotation.Autowired;
  * CorsWebFilter, being a HandlerMapping-agnostic WebFilter, fixes this for every path
  * uniformly.
  *
- * <p>Requests here use an absolute URI (http://localhost/...) rather than a bare path.
- * @AutoConfigureWebTestClient binds this module's WebTestClient straight to the application
- * context (MockServerHttpRequest), not a real socket, confirmed by inspecting the exchange
- * at request time rather than assumed - a request built from a relative path carries no
- * scheme/host, which Spring's reactive DefaultCorsProcessor cannot evaluate
- * (CorsUtils.isSameOrigin asserts both are present) and rejects outright, independent of
- * anything this test means to verify.
+ * <p>Requests here use relative paths rather than absolute URIs. Boot 4's
+ * @AutoConfigureWebTestClient binds the WebTestClient to the live server started for
+ * webEnvironment = RANDOM_PORT, so a relative path is resolved against the bound
+ * http://localhost:port base URL and actually hits the running application. An absolute
+ * URI like http://localhost/orders would override that base URL and dial port 80 instead,
+ * which fails with connection refused.
  */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
         "app.jwt.secret=test-only-secret-never-used-outside-this-test"
@@ -50,7 +49,7 @@ class GlobalCorsConfigTest {
     @Test
     void preflightRequest_fromFrontendOrigin_getsAllowedOnOrdersRoute() {
         webTestClient.options()
-                .uri("http://localhost/orders")
+                .uri("/orders")
                 .header(HttpHeaders.ORIGIN, FRONTEND_ORIGIN)
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization")
@@ -65,7 +64,7 @@ class GlobalCorsConfigTest {
         // Same CorsWebFilter applies app-wide, not per-route - one check on the SSE
         // route is enough to prove it isn't scoped in a way that misses it.
         webTestClient.options()
-                .uri("http://localhost/orders/{id}/stream", UUID.randomUUID())
+                .uri("/orders/{id}/stream", UUID.randomUUID())
                 .header(HttpHeaders.ORIGIN, FRONTEND_ORIGIN)
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization")
@@ -77,7 +76,7 @@ class GlobalCorsConfigTest {
     @Test
     void preflightRequest_fromDisallowedOrigin_getsNoAccessControlAllowOriginHeader() {
         webTestClient.options()
-                .uri("http://localhost/orders")
+                .uri("/orders")
                 .header(HttpHeaders.ORIGIN, "http://evil.example.com")
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
                 .exchange()

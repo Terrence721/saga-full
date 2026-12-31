@@ -1,6 +1,6 @@
 package com.example.saga.payment.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.payment.domain.OutboxRecord;
 import com.example.saga.payment.domain.Payment;
 import com.example.saga.payment.domain.PaymentStatus;
@@ -31,7 +31,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-@SuppressWarnings("null") // test fixtures/mocks here are always real, non-null values.
 class PaymentServiceTest {
 
     @Mock

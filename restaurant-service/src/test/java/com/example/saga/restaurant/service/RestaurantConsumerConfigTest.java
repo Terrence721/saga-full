@@ -1,6 +1,6 @@
 package com.example.saga.restaurant.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.restaurant.dto.PaymentProcessedEvent;
 import com.example.saga.restaurant.dto.PaymentStatus;
 import org.junit.jupiter.api.BeforeEach;

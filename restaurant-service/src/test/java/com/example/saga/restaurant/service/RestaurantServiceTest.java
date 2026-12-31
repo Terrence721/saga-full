@@ -1,6 +1,6 @@
 package com.example.saga.restaurant.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.restaurant.domain.InventoryStatus;
 import com.example.saga.restaurant.domain.OutboxRecord;
 import com.example.saga.restaurant.domain.RestaurantTicket;
@@ -30,7 +30,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-@SuppressWarnings("null") // test fixtures/mocks here are always real, non-null values.
 class RestaurantServiceTest {
 
     @Mock

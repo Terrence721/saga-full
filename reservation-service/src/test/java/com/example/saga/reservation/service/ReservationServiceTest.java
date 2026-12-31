@@ -1,6 +1,6 @@
 package com.example.saga.reservation.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.reservation.domain.Reservation;
 import com.example.saga.reservation.domain.ReservationStatus;
 import com.example.saga.reservation.dto.CreateReservationRequest;
@@ -51,7 +51,6 @@ class ReservationServiceTest {
     }
 
     @Test
-    @SuppressWarnings("null")
     void handleRestaurantApproved_allocatesAndPublishesConfirmation() throws Exception {
         UUID orderId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
@@ -70,7 +69,6 @@ class ReservationServiceTest {
     }
 
     @Test
-    @SuppressWarnings("null")
     void handleRestaurantApproved_isIdempotent() throws Exception {
         UUID orderId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
@@ -102,7 +100,6 @@ class ReservationServiceTest {
     }
 
     @Test
-    @SuppressWarnings("null")
     void create_persistsAndReturns() {
         CreateReservationRequest request = new CreateReservationRequest("customer-1", "T-1", 4,
                 java.time.Instant.parse("2026-10-28T18:00:00Z"));
@@ -165,7 +162,6 @@ class ReservationServiceTest {
     }
 
     @Test
-    @SuppressWarnings("null")
     void handleRestaurantApproved_publishesRejectionOnAllocationFailure() {
         UUID orderId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
@@ -178,7 +174,6 @@ class ReservationServiceTest {
     }
 
     @Test
-    @SuppressWarnings("null")
     void handleRestaurantRejected_isNoOpWhenNoReservationExists() {
         UUID orderId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();

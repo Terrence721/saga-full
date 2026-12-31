@@ -1,6 +1,6 @@
 package com.example.saga.order.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.order.domain.Order;
 import com.example.saga.order.domain.OrderStatus;
 import com.example.saga.order.dto.CreateOrderRequest;
@@ -9,7 +9,7 @@ import com.example.saga.order.service.OrderService;
 import com.example.saga.order.service.OrderUpdatePublisher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,7 +33,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(OrderController.class)
-@SuppressWarnings("null") // test fixtures/mocks here are always real, non-null values.
 class OrderControllerTest {
 
     @Autowired

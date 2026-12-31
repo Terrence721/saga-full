@@ -1,7 +1,7 @@
 plugins {
     java
     jacoco
-    id("org.springframework.boot") version "3.5.16"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -23,14 +23,20 @@ repositories {
     maven { url = uri("https://repo.spring.io/milestone") }
 }
 
-extra["springGrpcVersion"] = "0.7.0"
-extra["springCloudVersion"] = "2025.0.0"
+// Spring Cloud release trains pair with one Spring Boot minor line: 2025.1.x
+// targets Boot 4.0.x and stops there, 2026.0.x targets Boot 4.2.x. There is no
+// train for Boot 4.1.x, so Boot 4.2.1 and 2026.0.1 (Spring Cloud Gateway 5.1.1)
+// move together.
+extra["springCloudVersion"] = "2026.0.1"
 
 dependencies {
     implementation(project(":user-contract"))
 
-    // Same real conflict user-service hit in Phase 12: spring-grpc's BOM forces
-    // protobuf-java down below what user-contract's generated code needs.
+    // Declared explicitly rather than inherited from user-contract's api():
+    // Boot 4.2.1's BOM currently manages the same 4.36.2, but the version that
+    // user-contract's generated message classes were compiled against has to
+    // match what loads them at runtime, so it's pinned here rather than left to
+    // whatever a future BOM decides to manage.
     implementation("com.google.protobuf:protobuf-java:4.36.2")
 
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -45,20 +51,31 @@ dependencies {
 
     implementation("com.auth0:java-jwt:4.4.0")
 
-    implementation("org.springframework.grpc:spring-grpc-client-spring-boot-starter")
+    // Boot 4 renamed the spring-grpc starters: the org.springframework.grpc
+    // artifacts stop at 1.0.3, and Boot 4 manages
+    // org.springframework.boot:spring-boot-starter-grpc-client instead (which
+    // pulls spring-grpc-core 1.1.2, where GrpcService and friends still live).
+    implementation("org.springframework.boot:spring-boot-starter-grpc-client")
 
-    compileOnly("org.projectlombok:lombok:1.18.42")
-    annotationProcessor("org.projectlombok:lombok:1.18.42")
+    // Versions left to Boot 4.2.1's BOM (lombok 1.18.48): the 1.18.42 pin here
+    // existed because Boot 3.4.1's 1.18.36 broke annotation processing on JDK 25
+    // with NoSuchFieldException: TypeTag :: UNKNOWN. 1.18.48 is the version the
+    // BOM now manages and it has that JDK 25 support.
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("io.projectreactor:reactor-test")
+    // Boot 4 split the test slices out of spring-boot-test-autoconfigure into per-technology
+    // modules (@WebFluxTest moved to spring-boot-webflux-test, @AutoConfigureWebTestClient to
+    // spring-boot-webtestclient) and starter-test no longer pulls them. The webflux slice
+    // starter brings reactor-test with it, so that no longer needs its own line.
+    testImplementation("org.springframework.boot:spring-boot-starter-webflux-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 dependencyManagement {
     imports {
         mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
-        mavenBom("org.springframework.grpc:spring-grpc-dependencies:${property("springGrpcVersion")}")
     }
 }
 
