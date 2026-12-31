@@ -1,7 +1,7 @@
-<!-- Status (Oct 2026): Login/auth entrypoints and the register/POS login flow were removed; the public site is order/reservation. Test totals: 314 backend, 69 Vitest/RTL + 4 Playwright E2E frontend. Historical sections below may predate these changes. -->
+<!-- Status (Dec 2026): Login/auth entrypoints and the register/POS login flow were removed (Oct 2026); the public site is order/reservation. Test totals: 350 backend (71 test classes across 8 modules) plus the saga-e2e system test, 69 Vitest/RTL + 4 Playwright E2E frontend. Historical sections below may predate these changes. -->
 # Architecture Decisions
 
-Last updated: September 4, 2026 (all six backend modules complete through `api-gateway-service`, Phase 40; a CodeQL-flagged log-injection fix, Phase 41; the code-review audit is complete — all 6 modules, 73/73 files — see [`docs/code-review.md`](code-review.md))
+Last updated: December 31, 2026 (the decision record below is complete through `api-gateway-service`, Phase 40, and the CodeQL-flagged log-injection fix, Phase 41; the code-review audit covered all six original modules, 73/73 files — see [`docs/code-review.md`](code-review.md)). Since that record was written the repo has grown to **eight backend modules** (`reservation-service` and `saga-e2e` added), the `Login` RPC and the whole auth/login entrypoint were removed from `user-contract` and `api-gateway-service` (Oct 2026), and the backend test total is **350 tests in 71 classes** — see [todo.md](../todo.md)'s Test Coverage Ledger for the per-class breakdown. Where a section below describes a decision that has since been superseded, it is marked **[Superseded: …]** rather than rewritten, so the reasoning that produced it stays readable.
 
 This document records the architectural decisions made in this repo — context, alternatives considered, what each decision actually cost — not a general tutorial on the Saga pattern. For the phase-by-phase build log, see [todo.md](../todo.md). For the portfolio-facing summary, see [case-study.md](case-study.md).
 
@@ -13,11 +13,11 @@ This document records the architectural decisions made in this repo — context,
 
 The source repository used as a directory-structure guide for this project builds with Maven, and Maven/XML is the more common default for Spring Boot microservice projects generally — the initial recommendation here, on the reasoning that its declarative XML is easier for someone skimming a portfolio repo to parse at a glance than a Gradle DSL, and that it maps cleanly onto a multi-module, one-`pom.xml`-per-service layout.
 
-This is a six-module Maven-style multi-module build (`api-gateway-service`, `order-service`, `payment-service`, `restaurant-service`, `user-service`, `user-contract`), and both local dev loops and CI will rebuild/retest it repeatedly as services get added one at a time. Build turnaround on every one of those iterations is a real, recurring cost, not a one-time setup cost.
+This was a six-module Maven-style multi-module build (`api-gateway-service`, `order-service`, `payment-service`, `restaurant-service`, `user-service`, `user-contract`), and both local dev loops and CI will rebuild/retest it repeatedly as services get added one at a time. Build turnaround on every one of those iterations is a real, recurring cost, not a one-time setup cost.
 
 ### Decision: build tool
 
-Gradle with the Kotlin DSL (`build.gradle.kts` / `settings.gradle.kts`) replaces Maven for every module in this repo. The deciding factor is **build-time performance**: Gradle's incremental compilation and build caching only rebuild/retest what actually changed, where Maven's reactor rebuilds a module's full dependency chain on every invocation. In a six-module multi-module project rebuilt on every local iteration and every CI run, that difference compounds — it's specifically faster *builds*, not faster *runtime* application performance, which depends on the JVM and each service's own code, not the build tool. The multi-module layout itself carries over unchanged from the directory-structure guide; only the per-module build descriptor format changes, from `pom.xml` to `build.gradle.kts`.
+Gradle with the Kotlin DSL (`build.gradle.kts` / `settings.gradle.kts`) replaces Maven for every module in this repo. The deciding factor is **build-time performance**: Gradle's incremental compilation and build caching only rebuild/retest what actually changed, where Maven's reactor rebuilds a module's full dependency chain on every invocation. In a multi-module project rebuilt on every local iteration and every CI run (six modules at the time of this decision, eight today), that difference compounds — it's specifically faster *builds*, not faster *runtime* application performance, which depends on the JVM and each service's own code, not the build tool. The multi-module layout itself carries over unchanged from the directory-structure guide; only the per-module build descriptor format changes, from `pom.xml` to `build.gradle.kts`.
 
 ### Consequences: build tool
 
@@ -124,7 +124,7 @@ The reference `User` entity declares `@Id private Long id` with no `@GeneratedVa
 
 ### Decision: `User` primary key
 
-`user-service`'s `User` entity uses `UUID id` with `@GeneratedValue(strategy = GenerationType.UUID)`, Hibernate's native UUID generation (available since Hibernate 6, bundled with Spring Boot 3.4). A UUID is also what actually crosses the gRPC boundary — `LoginResponse.user_id` in `user.proto` is a `string`, so an opaque UUID converted with `.toString()` fits that contract more naturally than a sequential integer would, and doesn't leak how many users have signed up.
+`user-service`'s `User` entity uses `UUID id` with `@GeneratedValue(strategy = GenerationType.UUID)`, Hibernate's native UUID generation (available since Hibernate 6, bundled with Spring Boot 3.4). A UUID is also what actually crosses the gRPC boundary — `user.proto`'s `user_id` fields (originally `LoginResponse.user_id`, today `ValidateTokenResponse.user_id`) are `string`, so an opaque UUID converted with `.toString()` fits that contract more naturally than a sequential integer would, and doesn't leak how many users have signed up.
 
 ### Consequences: `User` primary key
 
@@ -146,7 +146,7 @@ An expired, malformed, or forged token is a normal answer for a validation endpo
 ### Consequences: token validation failure handling
 
 - Callers of `ValidateToken` (eventually `api-gateway-service`, checking a caller's bearer token) get a normal, successful gRPC response either way and branch on the `valid` field — they don't need gRPC-status error handling just to check a token.
-- `Login`, by contrast, still throws through `GrpcExecutor`: a wrong password or unknown email during an explicit login attempt is treated as a genuine client error worth a gRPC status (`UNAUTHENTICATED`/`NOT_FOUND`/`PERMISSION_DENIED`), since the caller is actively asking "let me in," not "is this thing still valid."
+- `Login`, by contrast, threw through `GrpcExecutor`: a wrong password or unknown email during an explicit login attempt was treated as a genuine client error worth a gRPC status (`UNAUTHENTICATED`/`NOT_FOUND`/`PERMISSION_DENIED`), since the caller was actively asking "let me in," not "is this thing still valid." **[Superseded: `Login` was removed from `user.proto` in Oct 2026 — `ValidateToken` is now the service's only RPC, so no RPC in the contract takes the throwing path.]**
 
 ## Real build issue found and fixed: Lombok 1.18.36 incompatible with JDK 25's javac internals
 
@@ -199,7 +199,7 @@ The first real CI run of `quality.yml`'s `build` job (`./gradlew assemble`) agai
 
 ## `user-contract` test coverage: serialization round-trips, not generated-code tests
 
-**Status:** Done — `user-contract` test suite, Phase 9.
+**Status:** Done — `user-contract` test suite, Phase 9. **[Superseded in part: `UserContractSerializationTest` was removed on 2026-10-30 (`dac9bc6`) along with the auth-era contract it covered; `user-contract` now ships `user.proto` and its generated stubs with no tests of its own — the reasoning below about what is and isn't worth testing in a contract-only module still stands, and `ValidateToken` round-trips are exercised through `user-service`'s tests and `saga-e2e`.]**
 
 ### Context: what's actually testable in a contract-only module
 
@@ -207,7 +207,7 @@ The first real CI run of `quality.yml`'s `build` job (`./gradlew assemble`) agai
 
 ### Decision: what's actually testable in a contract-only module
 
-`UserContractSerializationTest` (`user-contract/src/test/java/io/github/terrence721/saga/user/grpc/`) tests the one thing about a proto contract that's actually load-bearing: that a message survives being serialized to bytes and parsed back with its data intact, i.e. the wire format itself hasn't silently broken. Six tests, each building a message, round-tripping it through `toByteArray()` → `parseFrom()`, and asserting the result equals the original:
+`UserContractSerializationTest` (then at `user-contract/src/test/java/io/github/terrence721/saga/user/grpc/`, moved to `com/example/saga/user/grpc/` by the 2026-10-28 namespace rename) tests the one thing about a proto contract that's actually load-bearing: that a message survives being serialized to bytes and parsed back with its data intact, i.e. the wire format itself hasn't silently broken. Six tests, each building a message, round-tripping it through `toByteArray()` → `parseFrom()`, and asserting the result equals the original:
 
 - `loginRequestRoundTripsThroughSerialization` — `LoginRequest` (`email`, `password`) survives a round trip with both string fields intact.
 - `loginResponseRoundTripsThroughSerialization` — `LoginResponse` (`user_id`, `access_token`, `token_type`, `expires_in_seconds`) survives a round trip with realistic values (a UUID string, a JWT-shaped token, `3600` seconds).
@@ -746,7 +746,7 @@ Stayed on Boot 3.5.16 (Phase 17's repo-wide floor) instead of jumping to 4.0.6, 
 
 ## `api-gateway-service`: auth flow adapted to this repo's own `Login` RPC, not the source's `authenticateUser`
 
-**Status:** Done — `api-gateway-service` gRPC auth client, Phase 38.
+**Status:** Done — `api-gateway-service` gRPC auth client, Phase 38. **[Superseded: the gateway's REST auth entrypoint (`AuthenticationController` + `UserGrpcClient`) and the `Login` RPC it called were removed with the Login/auth entrypoints in Oct 2026; what survived is the shared-JWT filter, route config, and exception-translation logic described in the following section.]**
 
 ### Context: two different `user-service` contracts
 
@@ -1015,7 +1015,7 @@ The same PR fixed a real, unrelated inefficiency found while iterating on this b
 
 - New `GlobalCorsConfigTest` case, `preflightRequest_fromFrontendOrigin_isAllowedOnAuthLoginRoute_realRegressionCase()`, verified via deliberate revert of the `CorsWebFilter` bean — confirmed it genuinely fails without the fix, restored it.
 - Login confirmed working end-to-end against the real running gateway in a real browser — the last real blocker on Phase 51's order entry flow.
-- Full repo suite green, **314/314 tests passing**.
+- Full repo suite green, **314/314 tests passing** at the close of Phase 52 (today **350 tests** across 8 modules — see [todo.md](../todo.md)).
 - An in-flight Docker build started before the Dockerfile edit does not retroactively benefit from the cache mount — noted for anyone timing a rebuild against this change.
 
 ## Frontend: order entry against `POST /orders`, and an error-handling gap `httpClient.ts` never had to face before
