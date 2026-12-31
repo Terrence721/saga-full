@@ -1,15 +1,19 @@
 package com.example.saga.restaurant.architecture;
 
 import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.junit.AnalyzeClasses;
-import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-@AnalyzeClasses(packages = "com.example.saga.restaurant")
+
 class ArchitectureRulesTest {
+
+    private static final JavaClasses classes =
+            new ClassFileImporter().importPackages("com.example.saga.restaurant");
 
     private static int inheritanceDepth(JavaClass clazz) {
         int depth = 0;
@@ -22,8 +26,7 @@ class ArchitectureRulesTest {
         return depth;
     }
 
-    @ArchTest
-    static final com.tngtech.archunit.lang.ArchRule noDeepInheritance =
+    private final com.tngtech.archunit.lang.ArchRule noDeepInheritance =
             classes().should(new ArchCondition<>("not extend more than two levels") {
                 @Override
                 public void check(JavaClass item, ConditionEvents events) {
@@ -34,8 +37,7 @@ class ArchitectureRulesTest {
                 }
             }).allowEmptyShould(true);
 
-    @ArchTest
-    static final com.tngtech.archunit.lang.ArchRule smallInterfaces =
+    private final com.tngtech.archunit.lang.ArchRule smallInterfaces =
             classes().that().areInterfaces().should(new ArchCondition<>("declare at most 7 methods (ISP)") {
                 @Override
                 public void check(JavaClass item, ConditionEvents events) {
@@ -45,4 +47,14 @@ class ArchitectureRulesTest {
                     }
                 }
             }).allowEmptyShould(true);
+
+    @Test
+    void noDeepInheritance() {
+        noDeepInheritance.check(classes);
+    }
+
+    @Test
+    void smallInterfaces() {
+        smallInterfaces.check(classes);
+    }
 }

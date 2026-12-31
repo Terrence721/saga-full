@@ -94,6 +94,19 @@ tasks.jacocoTestReport {
         xml.required.set(true)
         html.required.set(true)
     }
+    // protoc-gen-grpc-java writes IdentityWrapper subclasses that hold only a MethodDescriptor
+    // and a service name (bindableService, methods, getServiceDescriptor, ...). Nothing in them
+    // comes from user.proto except the names, so they inflate the denominator without telling us
+    // anything about this repo. The generated message classes stay counted on purpose: the
+    // round-trip tests in src/test do run through their builders, and that coverage is what
+    // caught the protobuf-java runtime downgrade described in docs/architecture.md.
+    classDirectories.setFrom(
+        classDirectories.files.map {
+            fileTree(it) {
+                exclude("**/UserIdentityServiceGrpc*")
+            }
+        }
+    )
 }
 
 
