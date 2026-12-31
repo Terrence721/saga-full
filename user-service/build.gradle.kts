@@ -1,7 +1,7 @@
 plugins {
     java
     jacoco
-    id("org.springframework.boot") version "3.5.16"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -23,18 +23,17 @@ repositories {
     maven { url = uri("https://repo.spring.io/milestone") }
 }
 
-extra["springGrpcVersion"] = "0.7.0"
-
 dependencies {
     implementation(project(":user-contract"))
 
-    // spring-grpc's BOM (below) forces protobuf-java down to 3.25.6 on this
-    // module's runtime classpath, even though user-contract's generated
-    // classes are compiled against 4.28.2 - a real binary incompatibility
-    // (not just a test issue): those classes' <clinit> reference
-    // RuntimeVersion$RuntimeDomain, added in protobuf-java 4.27+, and crash
-    // with NoClassDefFoundError the instant a message class loads. Forced
-    // back up to what user-contract actually needs.
+    // Boot 4's BOM manages io.grpc:grpc-bom (1.84.1) directly, so no
+    // spring-grpc-dependencies BOM import is needed to hold protobuf-java up:
+    // the version spring-grpc's BOM used to drag down to 3.25.6 is no longer in
+    // play. Still declared explicitly rather than inherited from user-contract's
+    // api(), because user-contract's generated classes are compiled against this
+    // exact major (their <clinit> touches RuntimeVersion$RuntimeDomain, added in
+    // 4.27+) and a silent downgrade here reproduces as NoClassDefFoundError the
+    // instant a message class loads.
     implementation("com.google.protobuf:protobuf-java:4.36.2")
 
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -42,9 +41,13 @@ dependencies {
     implementation("io.micrometer:micrometer-tracing-bridge-otel")
     implementation("io.opentelemetry:opentelemetry-exporter-otlp")
     implementation("org.jspecify:jspecify:1.0.0")
+    // Boot 4 moved Flyway's autoconfiguration out of spring-boot-autoconfigure into its own
+    // spring-boot-flyway module, only pulled by spring-boot-starter-flyway: bare flyway-core
+    // provides no FlywayAutoConfiguration, so with jpa.hibernate.ddl-auto: none the H2
+    // schema from db/migration never gets applied (full app context and @DataJpaTest both).
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.flywaydb:flyway-core")
-    implementation("org.springframework.grpc:spring-grpc-server-spring-boot-starter")
+    implementation("org.springframework.boot:spring-boot-starter-grpc-server")
 
     // Spring Security's crypto module for password hashing, instead of the
     // unmaintained standalone jbcrypt library the reference structure used -
@@ -57,43 +60,41 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
 
-    // Pinned above Spring Boot 3.4.1's managed 1.18.36: that version predates
-    // JDK 25 javac-internals support and fails annotation processing with
-    // NoSuchFieldException: TypeTag :: UNKNOWN. 1.18.42 fixes it.
-    compileOnly("org.projectlombok:lombok:1.18.42")
-    annotationProcessor("org.projectlombok:lombok:1.18.42")
+    // Version left to Boot 4.2.1's BOM (lombok 1.18.48). The pin to 1.18.42
+    // existed because Boot 3.4.1 managed 1.18.36, which predates JDK 25
+    // javac-internals support and fails annotation processing with
+    // NoSuchFieldException: TypeTag :: UNKNOWN; the managed version now carries
+    // that support.
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    // Boot 4 split the test slices out of spring-boot-test-autoconfigure into per-technology
+    // modules (@DataJpaTest moved to spring-boot-data-jpa-test) and starter-test no longer
+    // pulls them, so the slice these tests use is declared explicitly.
+    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
     testImplementation("io.grpc:grpc-testing")
 
     // grpc-testing's own POM declares grpc-inprocess at runtime scope only,
     // so InProcessServerBuilder/InProcessChannelBuilder resolve at test
-    // runtime but aren't visible to testCompileClasspath without this.
-    testImplementation("io.grpc:grpc-inprocess:1.85.1")
+    // runtime but aren't visible to testCompileClasspath without this. Versioned
+    // to match the grpc line Boot 4.2.1's BOM manages (grpc-bom 1.84.1) rather
+    // than an independent 1.85.x, so test-only grpc artifacts can't outvete the
+    // runtime ones.
+    testImplementation("io.grpc:grpc-inprocess")
 
-    // Pinned above Spring Boot 3.4.1's managed 5.14.2 (ByteBuddy 1.15.11):
-    // that ByteBuddy only officially supports up to Java 23 and fails
-    // mocking on JDK 25 with IllegalArgumentException in OpenedClassReader.
-    // 5.16+ bundles ByteBuddy 1.17+ with native JDK 25 support.
-    testImplementation("org.mockito:mockito-core:5.24.0")
-    testImplementation("org.mockito:mockito-junit-jupiter:5.24.0")
-
-    // Spring Boot's dependency-management BOM still forces byte-buddy back
-    // down to 1.15.11 even after bumping mockito-core above, since the BOM's
-    // constraint outranks the version mockito-core itself asks for. Pinned
-    // explicitly to what mockito-core:5.23.0 actually requires.
-    testImplementation("net.bytebuddy:byte-buddy:1.18.17")
-    testImplementation("net.bytebuddy:byte-buddy-agent:1.18.17")
+    // Versions left to Boot 4.2.1's BOM (mockito 5.24.0, byte-buddy 1.18.17).
+    // The pins here existed because Boot 3.4.1 managed mockito 5.14.2 with
+    // ByteBuddy 1.15.11, which only supports up to Java 23 and fails mocking on
+    // JDK 25 with IllegalArgumentException in OpenedClassReader.
+    testImplementation("org.mockito:mockito-core")
+    testImplementation("org.mockito:mockito-junit-jupiter")
+    testImplementation("net.bytebuddy:byte-buddy")
+    testImplementation("net.bytebuddy:byte-buddy-agent")
 
     // spring-boot-starter-test doesn't pull this in on its own; without it,
     // Gradle's useJUnitPlatform() has nothing to actually launch tests with.
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-dependencyManagement {
-    imports {
-        mavenBom("org.springframework.grpc:spring-grpc-dependencies:${property("springGrpcVersion")}")
-    }
 }
 
 jacoco {

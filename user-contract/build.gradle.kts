@@ -2,6 +2,17 @@ plugins {
     `java-library`
     jacoco
     id("com.google.protobuf") version "0.10.0"
+    // Dependency management only - no Spring Boot plugin. This module has no Boot
+    // application to build, but it still needs Boot's BOM so the test/grpc versions it
+    // publishes match what the 6 Boot modules resolve, instead of a hand-maintained copy
+    // of them that drifts on every Boot upgrade.
+    id("io.spring.dependency-management") version "1.1.7"
+}
+
+dependencyManagement {
+    imports {
+        mavenBom("org.springframework.boot:spring-boot-dependencies:4.2.1")
+    }
 }
 
 group = "com.example.saga"
@@ -17,13 +28,16 @@ repositories {
     mavenCentral()
 }
 
-val grpcVersion = "1.85.1"
-val protobufVersion = "4.36.2"
+// Only the grpc/protoc toolchain binaries and protobuf-java are pinned below;
+// everything else (grpc-protobuf/stub, junit-jupiter, assertj, jspecify, ...)
+// is versionless so it tracks the Spring Boot BOM imported above.
+val protocVersion = "4.36.2"
+val grpcGenJavaVersion = "1.85.1"
 
 dependencies {
-    api("io.grpc:grpc-protobuf:$grpcVersion")
-    api("io.grpc:grpc-stub:$grpcVersion")
-    api("com.google.protobuf:protobuf-java:$protobufVersion")
+    api("io.grpc:grpc-protobuf")
+    api("io.grpc:grpc-stub")
+    api("com.google.protobuf:protobuf-java")
 
     // grpc-java's generated code still annotates with @javax.annotation.Generated,
     // which was removed from the JDK itself when Java EE modules dropped out in
@@ -31,13 +45,9 @@ dependencies {
     // never needed at runtime.
     compileOnly("javax.annotation:javax.annotation-api:1.3.2")
 
-    // Pinned to match the JUnit Jupiter/AssertJ versions Spring Boot's BOM
-    // manages for the other 5 modules (bumped alongside Spring Boot 3.5.16),
-    // rather than adopting a newer JUnit major version here and splitting
-    // the repo across two.
-    testImplementation("org.jspecify:jspecify:1.0.0")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
-    testImplementation("org.assertj:assertj-core:3.27.7")
+    testImplementation("org.jspecify:jspecify")
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.assertj:assertj-core")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -54,11 +64,11 @@ tasks.test {
 
 protobuf {
     protoc {
-        artifact = "com.google.protobuf:protoc:$protobufVersion"
+        artifact = "com.google.protobuf:protoc:$protocVersion"
     }
     plugins {
         create("grpc") {
-            artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
+            artifact = "io.grpc:protoc-gen-grpc-java:$grpcGenJavaVersion"
         }
     }
     generateProtoTasks {

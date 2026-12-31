@@ -1,6 +1,6 @@
 package com.example.saga.restaurant.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.restaurant.domain.OutboxRecord;
 import org.junit.jupiter.api.Test;
 

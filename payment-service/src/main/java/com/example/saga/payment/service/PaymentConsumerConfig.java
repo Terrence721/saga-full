@@ -1,6 +1,6 @@
 package com.example.saga.payment.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.payment.dto.OrderCreatedEvent;
 import com.example.saga.payment.dto.ReservationRejectedEvent;
 import com.example.saga.payment.dto.RestaurantRejectedEvent;

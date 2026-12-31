@@ -1,6 +1,7 @@
 package com.example.saga.order.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.order.dto.ReservationConfirmedEvent;
 import com.example.saga.order.dto.ReservationRejectedEvent;
 import com.example.saga.order.dto.RestaurantApprovedEvent;
@@ -12,7 +13,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.annotation.KafkaListener;
 
-import java.io.IOException;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -73,7 +73,7 @@ class OrderConsumerConfigTest {
     @Test
     void onRestaurantApproved_rejectsMalformedJson() {
         assertThatThrownBy(() -> consumerConfig.onRestaurantApproved("{not json}"))
-                .isInstanceOf(IOException.class);
+                .isInstanceOf(JacksonException.class);
         verify(orderService, never()).handleReservationConfirmed(any());
         verify(orderService, never()).handleReservationRejected(any());
     }
@@ -107,7 +107,7 @@ class OrderConsumerConfigTest {
     @Test
     void onRestaurantRejected_rejectsMalformedJson() {
         assertThatThrownBy(() -> consumerConfig.onRestaurantRejected("{not json}"))
-                .isInstanceOf(IOException.class);
+                .isInstanceOf(JacksonException.class);
         verify(orderService, never()).cancelOrder(any());
     }
 
@@ -149,7 +149,7 @@ class OrderConsumerConfigTest {
     @Test
     void onReservationConfirmed_rejectsMalformedJson() {
         assertThatThrownBy(() -> consumerConfig.onReservationConfirmed("{not json}"))
-                .isInstanceOf(IOException.class);
+                .isInstanceOf(JacksonException.class);
         verify(orderService, never()).handleReservationConfirmed(any());
     }
 
@@ -175,7 +175,7 @@ class OrderConsumerConfigTest {
     @Test
     void onReservationRejected_rejectsMalformedJson() {
         assertThatThrownBy(() -> consumerConfig.onReservationRejected("{not json}"))
-                .isInstanceOf(IOException.class);
+                .isInstanceOf(JacksonException.class);
         verify(orderService, never()).handleReservationRejected(any());
     }
 

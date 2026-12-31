@@ -1,6 +1,7 @@
 package com.example.saga.reservation.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.reservation.dto.RestaurantApprovedEvent;
 import com.example.saga.reservation.dto.RestaurantRejectedEvent;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,7 +12,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.annotation.KafkaListener;
 
-import java.io.IOException;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,7 +55,7 @@ class ReservationConsumerConfigTest {
     @Test
     void onRestaurantApproved_rejectsMalformedJson() {
         assertThatThrownBy(() -> consumerConfig.onRestaurantApproved("{not json}"))
-                .isInstanceOf(IOException.class);
+                .isInstanceOf(JacksonException.class);
         verify(reservationService, never()).handleRestaurantApproved(any());
     }
 
@@ -87,7 +87,7 @@ class ReservationConsumerConfigTest {
     @Test
     void onRestaurantRejected_rejectsMalformedJson() {
         assertThatThrownBy(() -> consumerConfig.onRestaurantRejected("{not json}"))
-                .isInstanceOf(IOException.class);
+                .isInstanceOf(JacksonException.class);
         verify(reservationService, never()).handleRestaurantRejected(any());
     }
 

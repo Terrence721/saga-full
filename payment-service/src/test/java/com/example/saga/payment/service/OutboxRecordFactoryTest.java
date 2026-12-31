@@ -1,6 +1,6 @@
 package com.example.saga.payment.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.payment.domain.OutboxRecord;
 import org.junit.jupiter.api.Test;
 

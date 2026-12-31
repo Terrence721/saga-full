@@ -3,14 +3,13 @@ package com.example.saga.restaurant.repository;
 import com.example.saga.restaurant.domain.InventoryItem;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
-@SuppressWarnings("null") // test fixtures/mocks here are always real, non-null values.
 class InventoryItemRepositoryTest {
 
     @Autowired

@@ -1,7 +1,7 @@
 plugins {
     java
     jacoco
-    id("org.springframework.boot") version "3.5.16"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -29,18 +29,33 @@ dependencies {
     implementation("io.opentelemetry:opentelemetry-exporter-otlp")
     implementation("org.jspecify:jspecify:1.0.0")
     implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.kafka:spring-kafka")
+    // Boot 4 moved the Kafka autoconfiguration out of spring-boot-autoconfigure into its
+    // own spring-boot-kafka module, and Flyway's into spring-boot-flyway (both BOM-managed
+    // via the starter): without the starter, bare spring-kafka provides no KafkaTemplate
+    // bean and FlywayAutoConfiguration is never registered, so the @DataJpaTest slice's
+    // H2 ends up empty (ddl-auto: none, schema comes from db/migration only).
+    implementation("org.springframework.boot:spring-boot-starter-kafka")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.flywaydb:flyway-core")
 
     runtimeOnly("com.h2database:h2")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
 
-    compileOnly("org.projectlombok:lombok:1.18.42")
-    annotationProcessor("org.projectlombok:lombok:1.18.42")
+    // Version left to Boot 4.2.1's BOM (lombok 1.18.48): the 1.18.42 pin
+    // existed because Boot 3.4.1's 1.18.36 predates JDK 25 javac-internals
+    // support and fails annotation processing with NoSuchFieldException: TypeTag
+    // :: UNKNOWN.
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    // Boot 4 split the test slices out of spring-boot-test-autoconfigure into per-technology
+    // modules (@WebMvcTest moved to spring-boot-webmvc-test, @DataJpaTest to
+    // spring-boot-data-jpa-test) and starter-test no longer pulls them, so each slice the
+    // tests actually use is now declared explicitly.
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
     testImplementation("org.springframework.kafka:spring-kafka-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -1,6 +1,6 @@
 package com.example.saga.reservation.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.example.saga.reservation.dto.RestaurantApprovedEvent;
 import com.example.saga.reservation.dto.RestaurantRejectedEvent;
 import lombok.extern.slf4j.Slf4j;

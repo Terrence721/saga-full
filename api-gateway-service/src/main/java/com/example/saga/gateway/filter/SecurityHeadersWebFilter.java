@@ -9,17 +9,23 @@ import org.springframework.web.server.WebFilterChain;
 
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Component
 public class SecurityHeadersWebFilter implements WebFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+        // Spring Framework 7 dropped HttpHeaders' MultiValueMap<String,String> supertype,
+        // so the inherited default addIfAbsent(K,V) is gone; putIfAbsent(name, List) is
+        // the equivalent on 7.0.10 and keeps the same "do not overwrite a route-supplied
+        // header" semantics these guards depend on.
         HttpHeaders headers = exchange.getResponse().getHeaders();
-        headers.addIfAbsent("X-Content-Type-Options", "nosniff");
-        headers.addIfAbsent("X-Frame-Options", "DENY");
-        headers.addIfAbsent("Referrer-Policy", "no-referrer");
-        headers.addIfAbsent("X-XSS-Protection", "0");
-        headers.addIfAbsent("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
+        headers.putIfAbsent("X-Content-Type-Options", List.of("nosniff"));
+        headers.putIfAbsent("X-Frame-Options", List.of("DENY"));
+        headers.putIfAbsent("Referrer-Policy", List.of("no-referrer"));
+        headers.putIfAbsent("X-XSS-Protection", List.of("0"));
+        headers.putIfAbsent("Permissions-Policy", List.of("geolocation=(), microphone=(), camera=()"));
         return chain.filter(exchange);
     }
 

@@ -5,7 +5,7 @@ import com.example.saga.reservation.dto.RestaurantApprovedEvent;
 import com.example.saga.reservation.dto.RestaurantRejectedEvent;
 import com.example.saga.reservation.repository.OutboxRepository;
 import com.example.saga.reservation.repository.ReservationRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -71,7 +71,6 @@ class ReservationServiceEdgeCasesTest {
     }
 
     @Test
-    @SuppressWarnings("null")
     void handleRestaurantApproved_swallowsOutboxFailureDuringRejection() {
         UUID orderId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
