@@ -18,8 +18,8 @@
         <body>
         <h1>saga-full - Aggregated Test Report</h1>
         <div class="summary">
-            <span><strong>Total:</strong> 324</span>
-            <span style="color:#1a7f37"><strong>Passed:</strong> 324</span>
+            <span><strong>Total:</strong> 333</span>
+            <span style="color:#1a7f37"><strong>Passed:</strong> 333</span>
             <span style="color:#cf222e"><strong>Failed:</strong> 0</span>
             <span style="color:#9a6700"><strong>Skipped:</strong> 0</span>
         </div>
@@ -2505,7 +2505,7 @@
     <td>com.example.saga.user.UserServiceApplicationConstructorTest</td>
     <td>applicationCanBeInstantiated()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.093s</td>
+    <td>0.115s</td>
     <td></td>
 </tr>
 <tr>
@@ -2513,7 +2513,7 @@
     <td>com.example.saga.user.UserServiceApplicationMainTest</td>
     <td>mainRunsApplication()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>8.657s</td>
+    <td>7.561s</td>
     <td></td>
 </tr>
 <tr>
@@ -2521,7 +2521,7 @@
     <td>com.example.saga.user.UserServiceApplicationTests</td>
     <td>contextLoads()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.228s</td>
+    <td>0.135s</td>
     <td></td>
 </tr>
 <tr>
@@ -2529,7 +2529,7 @@
     <td>com.example.saga.user.infra.grpc.GrpcExecutorTest</td>
     <td>constructor_canBeInstantiated()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.001s</td>
+    <td>0.0s</td>
     <td></td>
 </tr>
 <tr>
@@ -2537,7 +2537,7 @@
     <td>com.example.saga.user.infra.grpc.GrpcExecutorTest</td>
     <td>execute_MapsAnUnexpectedException_ToInternalStatus()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.02s</td>
+    <td>0.041s</td>
     <td></td>
 </tr>
 <tr>
@@ -2545,7 +2545,7 @@
     <td>com.example.saga.user.infra.grpc.GrpcExecutorTest</td>
     <td>execute_mapsIllegalArgumentException_toInvalidArgument()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.001s</td>
+    <td>0.003s</td>
     <td></td>
 </tr>
 <tr>
@@ -2553,7 +2553,7 @@
     <td>com.example.saga.user.infra.grpc.GrpcExecutorTest</td>
     <td>execute_returnsActionValueAndCompletes()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.001s</td>
+    <td>0.003s</td>
     <td></td>
 </tr>
 <tr>
@@ -2561,7 +2561,7 @@
     <td>com.example.saga.user.infra.grpc.UserGrpcServiceImplTest</td>
     <td>validateToken_returnsInvalidForTamperedToken()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.002s</td>
+    <td>0.001s</td>
     <td></td>
 </tr>
 <tr>
@@ -2569,13 +2569,77 @@
     <td>com.example.saga.user.infra.grpc.UserGrpcServiceImplTest</td>
     <td>validateToken_returnsValidWithUserIdForValidToken()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.081s</td>
+    <td>0.16s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>constructorRejectsAnySecretContainingThePlaceholder_whenItIsNotThePlaceholderExactly()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.001s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>constructorRejectsBlankCurrentSecret_whenThePropertyIsSetButEmpty()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.001s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>constructorRejectsInsecurePreviousSecret_whenRotationListCarriesAPlaceholder()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.001s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>constructorRejectsNullSecret_beforeItDereferencesIt()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.001s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>constructorTreatsNullPreviousSecretsAsNoRotationConfigured()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.003s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>constructorTrimsPreviousSecretsAndIgnoresBlankEntries_whenListIsSloppilyWritten()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.003s</td>
     <td></td>
 </tr>
 <tr>
     <td>user-service</td>
     <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
     <td>validTokenVerifiesSuccessfullyWithMatchingClaims()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.001s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>verifyTokenAcceptsTokenSignedWithTheRetiredSecret_whenPreviousSecretsAreConfigured()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.002s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>verifyTokenAcceptsTokensFromEveryConfiguredSecret_duringARotationWindow()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
     <td>0.004s</td>
     <td></td>
@@ -2585,7 +2649,7 @@
     <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
     <td>verifyTokenReturnsEmptyForExpiredToken()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.001s</td>
+    <td>0.002s</td>
     <td></td>
 </tr>
 <tr>
@@ -2593,7 +2657,7 @@
     <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
     <td>verifyTokenReturnsEmptyForMalformedToken()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.001s</td>
+    <td>0.0s</td>
     <td></td>
 </tr>
 <tr>
@@ -2601,13 +2665,21 @@
     <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
     <td>verifyTokenReturnsEmptyForTamperedSignature()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.004s</td>
+    <td>0.002s</td>
     <td></td>
 </tr>
 <tr>
     <td>user-service</td>
     <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
     <td>verifyTokenReturnsEmptyForWrongIssuer()</td>
+    <td style="color:#1a7f37;font-weight:600">PASSED</td>
+    <td>0.002s</td>
+    <td></td>
+</tr>
+<tr>
+    <td>user-service</td>
+    <td>com.example.saga.user.infra.security.JwtTokenProviderTest</td>
+    <td>verifyTokenReturnsEmpty_whenNoConfiguredSecretMatchesTheSignature()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
     <td>0.004s</td>
     <td></td>
@@ -2617,7 +2689,7 @@
     <td>com.example.saga.user.repository.UserRepositoryTest</td>
     <td>save_rejectsADuplicateEmail_becauseTheColumnIsGenuinelyUnique()</td>
     <td style="color:#1a7f37;font-weight:600">PASSED</td>
-    <td>0.238s</td>
+    <td>0.177s</td>
     <td></td>
 </tr>
             </tbody>
