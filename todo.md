@@ -1,4 +1,4 @@
-> **Status (Oct 2026):** Login/auth entrypoints and the register/POS login flow were removed (public site is order/reservation). Test totals: 314 backend, 69 Vitest/RTL + 4 Playwright E2E frontend. Historical phase entries below still describe their original state.
+> **Status (Oct 2026):** Login/auth entrypoints and the register/POS login flow were removed (public site is order/reservation). Test totals: 350 backend (71 classes across 8 modules, last run 2026-12-31), 69 Vitest/RTL + 4 Playwright E2E frontend. Historical phase entries below still describe their original state.
 
 # 📝 TODO
 
@@ -47,15 +47,15 @@ The big checkpoints, distinct from the phase-by-phase log below — the story ar
 | Item | Detail | Phases |
 | - | - | - |
 | Repo bootstrap | git init, README, MIT LICENSE (Terrence Daniels), docs/ skeletons, .gitignore, CONTRIBUTING.md | Phase 1 |
-| Build tool: Gradle | Chosen over Maven (source's own tool) for incremental/cached builds across this six-module project — a build-time win, not a runtime one; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 2 |
+| Build tool: Gradle | Chosen over Maven (source's own tool) for incremental/cached builds across this eight-module project — a build-time win, not a runtime one; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 2 |
 | Root namespace: `com.example.saga` | Anchors the package/group ID to an identity actually owned (this repo's GitHub account) rather than an unowned domain like the first proposal, `com.sagafull.saga`; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 3 |
-| `user-contract` module | `settings.gradle.kts`, `build.gradle.kts`, and an original `user.proto` (gRPC login + token validation contract) written; `./gradlew :user-contract:build` verified green end-to-end, including a real Gradle-version incompatibility and a real missing-symbol compile error found and fixed along the way, not just written on faith; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 4 |
+| `user-contract` module | `settings.gradle.kts`, `build.gradle.kts`, and an original `user.proto` (token validation contract, `ValidateToken` RPC only — the `Login` RPC was removed with the auth flow in October 2026) written; `./gradlew :user-contract:build` verified green end-to-end, including a real Gradle-version incompatibility and a real missing-symbol compile error found and fixed along the way, not just written on faith; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 4 |
 | CI: quality + CodeQL | `quality.yml` (build/test jobs) and `codeql.yml` (java-kotlin) added; first real run failed (`gradlew` committed without its executable bit from Windows), fixed and confirmed green on a second real run; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 5 |
-| `user-service` core | Entry point, config, `User` entity (UUID id), `UserRepository`, exception types, `JwtTokenProvider`, and `UserGrpcServiceImpl` (`Login` + `ValidateToken`) written; hit and fixed a real Lombok/JDK 25 incompatibility along the way; `./gradlew :user-service:compileJava` verified green; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 7 |
+| `user-service` core | Entry point, config, `User` entity (UUID id), `UserRepository`, exception types, `JwtTokenProvider`, and `UserGrpcServiceImpl` (`ValidateToken`) written; hit and fixed a real Lombok/JDK 25 incompatibility along the way; `./gradlew :user-service:compileJava` verified green; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 7 |
 | CI fix: `resolveMainClassName` | First real CI run of `quality.yml` against `user-service` failed (`Unsupported class file major version 69` — Spring Boot Gradle plugin's bundled ASM can't read JDK 25 bytecode). Fixed with an explicit `springBoot { mainClass.set(...) }`, skipping the auto-detection scan entirely; reproduced the failure locally and confirmed both `./gradlew assemble` and `./gradlew test` green before pushing; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 8 |
-| `user-contract` tests | JUnit 5.11.4 + AssertJ 3.26.3 added (pinned to match what Spring Boot manages for `user-service`, not the new JUnit 6.1.3); 6 serialization round-trip tests written since there's no hand-written Java to unit test in a proto-only module; verified genuinely green with a real `./gradlew :user-contract:test` run, and verified the suite actually catches a wrong value by deliberately breaking one assertion and re-running before reverting; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 9 |
+| `user-contract` tests | JUnit 5.11.4 + AssertJ 3.26.3 added (pinned to match what Spring Boot manages for `user-service`, not the new JUnit 6.1.3); `UserContractSerializationTest` (6 serialize/parse round-trip tests over `LoginRequest`/`LoginResponse`, plus an int64 boundary case) written then — since removed with the auth-era contract (2026-10-30, `dac9bc6`, `user.proto` is now `ValidateToken`-only). Verified with a real `./gradlew :user-contract:test` run at the time; confirmed the suite genuinely catches wrong data via deliberate break-and-revert before reverting; reasoning in [docs/architecture.md](docs/architecture.md) | Phase 9 |
 | Consolidated test report | Custom root `aggregateTestReport` task merges every module's JUnit XML into one HTML file (`build/reports/tests/aggregate/index.html`), auto-picking up future modules with no edits needed. Gradle's built-in `test-report-aggregation` plugin was tried first and abandoned — it needs every module's full dependency graph (Spring Boot's BOM, etc.) resolvable from the root, an ongoing maintenance burden. Caught and fixed two real bugs along the way: a failing test silently blocking the report from generating at all, and a stale-report bug (no declared task inputs, so Gradle skipped regenerating it). Wired into CI: `quality.yml`'s `Test` job now runs it and uploads the merged report as a downloadable GitHub Actions artifact on every run. Reasoning in [docs/architecture.md](docs/architecture.md), usage in [CONTRIBUTING.md](CONTRIBUTING.md) | Phase 10 |
-| `user-service` tests (complete) | `JwtTokenProviderTest` (5), `UserGrpcServiceImplTest` (2, happy path), `UserGrpcServiceImplErrorTest` (4, error path), and `UserGrpcServiceIntegrationTest` (3, real in-process gRPC wire calls) — all 14 tests written and passing. Found and fixed a real Mockito/JDK 25 incompatibility, and — far more significant — a **real production bug**: `spring-grpc`'s BOM was silently downgrading `protobuf-java` below what `user-contract`'s generated code needs, on `user-service`'s actual runtime classpath, since Phase 7. It went undetected because nothing before this test ever actually constructed a generated message at runtime. Reasoning in [docs/architecture.md](docs/architecture.md) | Phase 11-12, 14-15 |
+| `user-service` tests (complete, then removed) | `JwtTokenProviderTest` (5), `UserGrpcServiceImplTest` (2, happy path), `UserGrpcServiceImplErrorTest` (4, error path), and `UserGrpcServiceIntegrationTest` (3, real in-process gRPC wire calls) — all written and passing at the time. `UserGrpcServiceImplErrorTest` and `UserGrpcServiceIntegrationTest` were removed with the login/auth flow (2026-10-30, `dac9bc6`); `UserGrpcServiceImplTest` survives (2 tests). Found and fixed a real Mockito/JDK 25 incompatibility, and — far more significant — a **real production bug**: `spring-grpc`'s BOM was silently downgrading `protobuf-java` below what `user-contract`'s generated code needs, on `user-service`'s actual runtime classpath, since Phase 7. It went undetected because nothing before this test ever actually constructed a generated message at runtime. Reasoning in [docs/architecture.md](docs/architecture.md) | Phase 11-12, 14-15 |
 | README test-status visibility | Quality/CodeQL CI badges, an "At a glance" test-count line, and a committed `test-report.html` linked directly from the README — kept current by a new `quality.yml` step that commits it back to `main` after every test run. GitHub Pages briefly switched to Actions-based deployment to try matching `platform-main`'s live-Pages pattern, then deliberately reverted in favor of this simpler committed-file approach. Reasoning in [docs/architecture.md](docs/architecture.md) | Phase 13 |
 | `order-service` scaffold | `settings.gradle.kts` registration, `build.gradle.kts` (spring-kafka direct instead of the source's Spring Cloud Stream binder, per a deliberate deviation), and the `OrderServiceApplication` entry point; `./gradlew :order-service:compileJava` verified green. Reasoning in [docs/architecture.md](docs/architecture.md) | Phase 16 |
 | **Real risk found and fixed:** Spring Boot 3.4.1 can't boot under JDK 25 | `order-service`'s first test (`contextLoads`) failed outright — Spring Framework's own bundled ASM (not just the Gradle plugin's, per Phase 8) can't parse JDK 25 class files at all during component scanning. Checking `user-service` directly showed it had never once booted a real `ApplicationContext` in any test either, an identical-in-shape gap to the Phase 12 protobuf-java bug. Fixed by bumping **both** modules from Boot 3.4.1 to 3.5.16 — verified with a real `contextLoads()` pass in each, `user-service`'s showing an actual gRPC server starting and stopping. Every future Spring Boot module should start on 3.5.16. Reasoning in [docs/architecture.md](docs/architecture.md) | Phase 17 |
@@ -78,58 +78,106 @@ The big checkpoints, distinct from the phase-by-phase log below — the story ar
 
 ## 🧪 Test Coverage Ledger
 
-Every test suite added to this repo, and its last confirmed real run. Updated as suites are added or re-run — this table only reflects an actual `./gradlew :<module>:test` run, never an assumed result.
+Current full-suite state, regenerated 2026-12-31 from a real `./gradlew cleanTest test --continue` run on `main` at `f6413cd`: **71 test classes across 8 modules, 350 tests, 0 failures, 0 skipped** (`saga-e2e` runs separately via Testcontainers). "Added" is when the class's first commit landed. PR/phase numbers from the pre-migration era are unreliable here, so they are not recorded — commit history is.
 
-| Module | Test class | Tests | Result | Phase | Date |
+| Module | Test class | Tests | Result | Added | Last run |
 | - | - | - | - | - | - |
-| `user-contract` | `UserContractSerializationTest` | 6 | ✅ passing | Phase 9 | 2026-08-10 |
-| `user-service` | `JwtTokenProviderTest` | 5 | ✅ passing | Phase 11 | 2026-08-10 |
-| `user-service` | `UserGrpcServiceImplTest` | 2 | ✅ passing | Phase 12 | 2026-08-10 |
-| `user-service` | `UserGrpcServiceImplErrorTest` | 6 | ✅ passing | [#41](https://github.com/Terrence721/saga-full/pull/41) | 2026-08-13 |
-| `user-service` | `GrpcExecutorTest` | 1 | ✅ passing | [#185](https://github.com/Terrence721/saga-full/pull/185) | 2026-09-04 |
-| `user-service` | `UserGrpcServiceIntegrationTest` | 3 | ✅ passing | Phase 15 | 2026-08-10 |
-| `user-service` | `UserServiceApplicationTests` | 1 | ✅ passing | Phase 17 | 2026-08-10 |
-| `user-service` | `SecurityConfigTest` | 2 | ✅ passing | [#29](https://github.com/Terrence721/saga-full/pull/29) | 2026-08-13 |
-| `user-service` | `UserRepositoryTest` | 3 | ✅ passing | [#45](https://github.com/Terrence721/saga-full/pull/45) | 2026-08-13 |
-| `order-service` | `OrderServiceApplicationTests` | 1 | ✅ passing | Phase 16-17 | 2026-08-10 |
-| `order-service` | `OrderRepositoryTest` | 3 | ✅ passing | Phase 19 | 2026-08-10 |
-| `order-service` | `OutboxRepositoryTest` | 2 | ✅ passing | Phase 19 | 2026-08-10 |
-| `order-service` | `OrderServiceTest` | 12 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `order-service` | `OutboxPublisherServiceTest` | 6 | ✅ passing | [#186](https://github.com/Terrence721/saga-full/pull/186) | 2026-09-04 |
-| `order-service` | `OrderControllerTest` | 14 | ✅ passing | [#202](https://github.com/Terrence721/saga-full/pull/202) | 2026-09-09 |
-| `order-service` | `OrderConsumerConfigTest` | 2 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `order-service` | `OutboxRecordFactoryTest` | 2 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `order-service` | `OrderUpdatePublisherTest` | 3 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `order-service` | `KafkaErrorHandlerConfigTest` | 3 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `payment-service` | `PaymentServiceApplicationTests` | 1 | ✅ passing | Phase 27 | 2026-08-12 |
-| `payment-service` | `PaymentRepositoryTest` | 7 | ✅ passing | [#103](https://github.com/Terrence721/saga-full/pull/103) | 2026-08-25 |
-| `payment-service` | `OutboxRepositoryTest` | 2 | ✅ passing | Phase 29 | 2026-08-12 |
-| `payment-service` | `PaymentServiceTest` | 9 | ✅ passing | [#97](https://github.com/Terrence721/saga-full/pull/97) | 2026-08-22 |
-| `payment-service` | `OutboxPublisherServiceTest` | 6 | ✅ passing | [#187](https://github.com/Terrence721/saga-full/pull/187) | 2026-09-04 |
-| `payment-service` | `PaymentConsumerConfigTest` | 2 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `payment-service` | `OutboxRecordFactoryTest` | 2 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `payment-service` | `KafkaErrorHandlerConfigTest` | 3 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `restaurant-service` | `RestaurantServiceApplicationTests` | 2 | ✅ passing | [#111](https://github.com/Terrence721/saga-full/pull/111) | 2026-08-25 |
-| `restaurant-service` | `InventoryItemRepositoryTest` | 2 | ✅ passing | Phase 34 | 2026-08-12 |
-| `restaurant-service` | `RestaurantTicketRepositoryTest` | 3 | ✅ passing | [#117](https://github.com/Terrence721/saga-full/pull/117) | 2026-08-28 |
-| `restaurant-service` | `OutboxRepositoryTest` | 2 | ✅ passing | Phase 34 | 2026-08-12 |
-| `restaurant-service` | `RestaurantServiceTest` | 11 | ✅ passing | [#189](https://github.com/Terrence721/saga-full/pull/189) | 2026-09-04 |
-| `restaurant-service` | `RestaurantInventoryServiceTest` | 3 | ✅ passing | Phase 35 | 2026-08-12 |
-| `restaurant-service` | `RestaurantInventoryServiceConcurrencyTest` | 1 | ✅ passing | [#146](https://github.com/Terrence721/saga-full/pull/146) | 2026-08-31 |
-| `restaurant-service` | `OutboxPublisherServiceTest` | 7 | ✅ passing | [#188](https://github.com/Terrence721/saga-full/pull/188) | 2026-09-04 |
-| `restaurant-service` | `RestaurantConsumerConfigTest` | 1 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `restaurant-service` | `OutboxRecordFactoryTest` | 2 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `restaurant-service` | `KafkaErrorHandlerConfigTest` | 2 | ✅ passing | [#208](https://github.com/Terrence721/saga-full/pull/208) | 2026-09-09 |
-| `api-gateway-service` | `ApiGatewayServiceApplicationTests` | 1 | ✅ passing | Phase 37-40 | 2026-08-13 |
-| `api-gateway-service` | `AuthenticationControllerTest` | 8 | ✅ passing | [#164](https://github.com/Terrence721/saga-full/pull/164) | 2026-09-02 |
-| `api-gateway-service` | `JwtPerimeterGuardGatewayFilterFactoryTest` | 5 | ✅ passing | [#194](https://github.com/Terrence721/saga-full/pull/194) | 2026-09-06 |
-| `api-gateway-service` | `JwtPerimeterGuardIntegrationTest` | 4 | ✅ passing | [#206](https://github.com/Terrence721/saga-full/pull/206) | 2026-09-09 |
-| `api-gateway-service` | `AuthenticationControllerThreadingTest` | 1 | ✅ passing | [#152](https://github.com/Terrence721/saga-full/pull/152) | 2026-08-31 |
-| `api-gateway-service` | `GatewayFallbackControllerTest` | 1 | ✅ passing | [#154](https://github.com/Terrence721/saga-full/pull/154) | 2026-08-31 |
-| `api-gateway-service` | `UserGrpcClientTest` | 3 | ✅ passing | [#174](https://github.com/Terrence721/saga-full/pull/174) | 2026-09-04 |
-| `api-gateway-service` | `UserGrpcExceptionTranslatorTest` | 8 | ✅ passing | [#176](https://github.com/Terrence721/saga-full/pull/176) | 2026-09-04 |
-| `api-gateway-service` | `CommonAppConfigTest` | 1 | ✅ passing | [#178](https://github.com/Terrence721/saga-full/pull/178) | 2026-09-04 |
-| `api-gateway-service` | `GlobalCorsConfigTest` | 4 | ✅ passing | [#219](https://github.com/Terrence721/saga-full/pull/219) | 2026-09-09 |
+| *user-contract* | | **48** | | | |
+| | `UserProtoTest` | 4 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `ValidateTokenRequestTest` | 22 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `ValidateTokenResponseTest` | 22 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| *user-service* | | **24** | | | |
+| | `UserServiceApplicationConstructorTest` | 1 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `UserServiceApplicationMainTest` | 1 | ✅ passing | 2026-10-31 | 2026-12-31 |
+| | `UserServiceApplicationTests` | 1 | ✅ passing | 2026-08-10 | 2026-12-31 |
+| | `GrpcExecutorTest` | 4 | ✅ passing | 2026-09-04 | 2026-12-31 |
+| | `UserGrpcServiceImplTest` | 2 | ✅ passing | 2026-08-10 | 2026-12-31 |
+| | `JwtTokenProviderTest` | 14 | ✅ passing | 2026-08-10 | 2026-12-31 |
+| | `UserRepositoryTest` | 1 | ✅ passing | 2026-08-13 | 2026-12-31 |
+| *order-service* | | **97** | | | |
+| | `OrderServiceApplicationTests` | 1 | ✅ passing | 2026-08-10 | 2026-12-31 |
+| | `OrderControllerTest` | 14 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `ReservationConfirmedEventTest` | 3 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `ReservationRejectedEventTest` | 3 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `OrderRepositoryTest` | 3 | ✅ passing | 2026-08-10 | 2026-12-31 |
+| | `OutboxRepositoryTest` | 2 | ✅ passing | 2026-08-10 | 2026-12-31 |
+| | `KafkaErrorHandlerConfigTest` | 3 | ✅ passing | 2026-09-09 | 2026-12-31 |
+| | `OrderConsumerConfigTest` | 15 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `OrderServiceTest` | 40 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `OrderUpdatePublisherTest` | 4 | ✅ passing | 2026-09-09 | 2026-12-31 |
+| | `OutboxPublisherServiceTest` | 6 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `OutboxRecordFactoryTest` | 3 | ✅ passing | 2026-09-09 | 2026-12-31 |
+| *payment-service* | | **50** | | | |
+| | `PaymentServiceApplicationConstructorTest` | 1 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `PaymentServiceApplicationTests` | 1 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `ReservationRejectedEventTest` | 3 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `OutboxRepositoryTest` | 2 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `PaymentRepositoryTest` | 7 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `KafkaErrorHandlerConfigTest` | 3 | ✅ passing | 2026-09-09 | 2026-12-31 |
+| | `OutboxPublisherServiceTest` | 6 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `OutboxRecordFactoryTest` | 2 | ✅ passing | 2026-09-09 | 2026-12-31 |
+| | `PaymentConsumerConfigTest` | 10 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `PaymentServiceTest` | 15 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| *restaurant-service* | | **45** | | | |
+| | `RestaurantServiceApplicationConstructorTest` | 1 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `RestaurantServiceApplicationTests` | 2 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `ArchitectureRulesTest` | 2 | ✅ passing | 2026-10-29 | 2026-12-31 |
+| | `MenuControllerTest` | 1 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `RestaurantSagaIntegrationTest` | 2 | ✅ passing | 2026-10-29 | 2026-12-31 |
+| | `InventoryItemRepositoryTest` | 2 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `OutboxRepositoryTest` | 2 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `RestaurantTicketRepositoryTest` | 3 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `KafkaErrorHandlerConfigTest` | 2 | ✅ passing | 2026-09-09 | 2026-12-31 |
+| | `MenuServiceTest` | 1 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `OutboxPublisherServiceTest` | 7 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `OutboxRecordFactoryTest` | 2 | ✅ passing | 2026-09-09 | 2026-12-31 |
+| | `RestaurantConsumerConfigTest` | 1 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `RestaurantInventoryServiceConcurrencyTest` | 1 | ✅ passing | 2026-08-31 | 2026-12-31 |
+| | `RestaurantInventoryServiceTest` | 5 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| | `RestaurantServiceTest` | 11 | ✅ passing | 2026-08-12 | 2026-12-31 |
+| *api-gateway-service* | | **35** | | | |
+| | `ApiGatewayServiceApplicationMainTest` | 2 | ✅ passing | 2026-08-13 | 2026-12-31 |
+| | `ApiGatewayServiceApplicationTests` | 1 | ✅ passing | 2026-08-13 | 2026-12-31 |
+| | `GlobalCorsConfigTest` | 3 | ✅ passing | 2026-09-09 | 2026-12-31 |
+| | `GatewayFallbackControllerTest` | 1 | ✅ passing | 2026-08-31 | 2026-12-31 |
+| | `GlobalExceptionHandlerTest` | 4 | ✅ passing | 2026-10-31 | 2026-12-31 |
+| | `InMemoryRateLimitingWebFilterTest` | 5 | ✅ passing | 2026-12-31 | 2026-12-31 |
+| | `JwtPerimeterGuardGatewayFilterFactoryTest` | 5 | ✅ passing | 2026-08-13 | 2026-12-31 |
+| | `JwtPerimeterGuardIntegrationTest` | 4 | ✅ passing | 2026-09-02 | 2026-12-31 |
+| | `RoleAuthorizationGatewayFilterFactoryTest` | 10 | ✅ passing | 2026-12-31 | 2026-12-31 |
+| *reservation-service* | | **49** | | | |
+| | `ReservationServiceApplicationConstructorTest` | 1 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `ReservationServiceApplicationMainTest` | 1 | ✅ passing | 2026-10-31 | 2026-12-31 |
+| | `ReservationServiceApplicationTests` | 1 | ✅ passing | 2026-10-27 | 2026-12-31 |
+| | `ReservationControllerTest` | 7 | ✅ passing | 2026-10-27 | 2026-12-31 |
+| | `OutboxRepositoryTest` | 2 | ✅ passing | 2026-10-30 | 2026-12-31 |
+| | `ReservationRepositoryTest` | 2 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `KafkaErrorHandlerConfigTest` | 1 | ✅ passing | 2026-10-31 | 2026-12-31 |
+| | `OutboxPublisherServiceFailureTest` | 3 | ✅ passing | 2026-10-31 | 2026-12-31 |
+| | `OutboxPublisherServiceTest` | 4 | ✅ passing | 2026-10-30 | 2026-12-31 |
+| | `OutboxRecordFactoryTest` | 1 | ✅ passing | 2026-10-31 | 2026-12-31 |
+| | `ReservationConsumerConfigTest` | 7 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| | `ReservationServiceEdgeCasesTest` | 8 | ✅ passing | 2026-10-31 | 2026-12-31 |
+| | `ReservationServiceTest` | 11 | ✅ passing | 2026-10-28 | 2026-12-31 |
+| *saga-e2e* | | **2** | | | |
+| | `EndToEndSagaTest` | 2 | ✅ passing | 2026-12-31 | 2026-12-31 |
+| **Total** | **71 classes, 8 modules** | **350** | ✅ 0 failures, 0 skipped | | 2026-12-31 |
+
+### Removed suites
+
+Suites that once existed in this repo are no longer there — most were removed with the auth-era login/POS flow. Their removal commits:
+
+| Module | Removed suite | Removed |
+| - | - | - |
+| user-contract | `UserContractSerializationTest` | 2026-10-30, `dac9bc6` (login RPC and auth entrypoints removed) |
+| user-service | `SecurityConfigTest` | 2026-10-30, `c4ce819` (orphaned `SecurityConfig`/`PasswordEncoder` removed) |
+| user-service | `UserGrpcServiceImplErrorTest` | 2026-10-30, `dac9bc6` (login RPC and auth entrypoints removed) |
+| user-service | `UserGrpcServiceIntegrationTest` | 2026-10-30, `dac9bc6` (login RPC and auth entrypoints removed) |
+| api-gateway-service | `AuthenticationControllerTest` | 2026-10-30, `dac9bc6` (auth entrypoints removed) |
+| api-gateway-service | `AuthenticationControllerThreadingTest` | 2026-10-30, `dac9bc6` (auth entrypoints removed) |
+| api-gateway-service | `UserGrpcClientTest` | 2026-10-30, `dac9bc6` (gateway gRPC client removed with the auth flow) |
+| api-gateway-service | `UserGrpcExceptionTranslatorTest` | 2026-10-30, `39a8ec6` (dead auth-era code removed) |
+| api-gateway-service | `CommonAppConfigTest` | 2026-10-30, `39a8ec6` (dead auth-era code removed) |
 
 ## ✅ Done
 
