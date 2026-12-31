@@ -40,7 +40,7 @@ dependencies {
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("io.micrometer:micrometer-tracing-bridge-otel")
     implementation("io.opentelemetry:opentelemetry-exporter-otlp")
-    implementation("org.jspecify:jspecify:1.0.0")
+    implementation("org.jspecify:jspecify:1.0.1")
     // Boot 4 moved Flyway's autoconfiguration out of spring-boot-autoconfigure into its own
     // spring-boot-flyway module, only pulled by spring-boot-starter-flyway: bare flyway-core
     // provides no FlywayAutoConfiguration, so with jpa.hibernate.ddl-auto: none the H2
