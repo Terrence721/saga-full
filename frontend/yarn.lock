@@ -1364,7 +1364,7 @@ __metadata:
     react: "npm:^19.2.8"
     react-dom: "npm:^19.2.8"
     tailwindcss: "npm:^4.3.5"
-    typescript: "npm:~7.0.2"
+    typescript: "npm:~7.1.2"
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.0"
   languageName: unknown
