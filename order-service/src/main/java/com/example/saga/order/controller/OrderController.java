@@ -80,7 +80,7 @@ public class OrderController {
 
     @GetMapping("/{id}")
     public ResponseEntity<OrderView> getOrder(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @RequestHeader(value = "X-Perimeter-User-Id", required = false) String perimeterUserId) {
 
         Order order = orderService.getOrder(id);
@@ -99,7 +99,7 @@ public class OrderController {
     // OrderUpdatePublisher.streamUpdates() can ever produce a null Order element.
     @GetMapping(value = "/{id}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<OrderView>> streamOrder(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @RequestHeader(value = "X-Perimeter-User-Id", required = false) String perimeterUserId) {
 
         // getOrder() both throws OrderNotFoundException (-> 404, same handler below) if

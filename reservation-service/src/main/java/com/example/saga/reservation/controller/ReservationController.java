@@ -40,13 +40,13 @@ public class ReservationController {
     }
 
     @GetMapping("/{id}")
-    public Reservation get(@PathVariable @NonNull UUID id) {
+    public Reservation get(@PathVariable("id") @NonNull UUID id) {
         return service.findById(id);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void cancel(@PathVariable @NonNull UUID id) {
+    public void cancel(@PathVariable("id") @NonNull UUID id) {
         service.cancel(id);
     }
 }
