@@ -11,7 +11,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@SuppressWarnings("null") // test fixtures/mocks here are always real, non-null values.
 class RestaurantServiceApplicationTests {
 
     @Autowired
@@ -25,7 +24,7 @@ class RestaurantServiceApplicationTests {
     void dataSqlSeedsInventory_onARealBoot() {
         List<InventoryItem> seeded = inventoryItemRepository.findAll();
 
-        assertThat(seeded).extracting(InventoryItem::getItemCode)
+        assertThat(seeded).extracting(item -> item.getItemCode())
                 .containsExactlyInAnyOrder(
                         "MARGHERITA", "PEPPERONI", "HEAT_WAVE", "QUATTRO_FORMAGGI", "VEGGIE",
                         "CAPRICCIOSA", "DIAVOLA", "TRUFFLE", "HAWAIIAN", "SPINACH_RICOTTA",

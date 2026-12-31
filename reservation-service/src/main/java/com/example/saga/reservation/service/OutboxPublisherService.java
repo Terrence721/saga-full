@@ -67,7 +67,7 @@ public class OutboxPublisherService {
         }
     }
 
-    @SuppressWarnings("null") // payload is a NOT NULL DB column; never null once loaded.
+    // payload is a NOT NULL DB column; never null once loaded.
     private void publish(OutboxRecord record) {
         String topic = topicByEventType.get(record.getEventType());
         if (topic == null) {

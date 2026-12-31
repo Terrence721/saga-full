@@ -95,8 +95,8 @@ public class OrderController {
         return ResponseEntity.ok(OrderView.from(order));
     }
 
-    @SuppressWarnings("null") // Neither getOrder() nor the Reactive-Streams-compliant sink
-    // behind OrderUpdatePublisher.streamUpdates() can ever produce a null Order element.
+    // Neither getOrder() nor the Reactive-Streams-compliant sink behind
+    // OrderUpdatePublisher.streamUpdates() can ever produce a null Order element.
     @GetMapping(value = "/{id}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<OrderView>> streamOrder(
             @PathVariable UUID id,

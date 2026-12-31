@@ -9,7 +9,6 @@ import org.springframework.kafka.listener.MessageListenerContainer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-@SuppressWarnings("null") // test fixtures/mocks here are always real, non-null values.
 class KafkaErrorHandlerConfigTest {
 
     private final DefaultErrorHandler handler = new KafkaErrorHandlerConfig().kafkaErrorHandler();
