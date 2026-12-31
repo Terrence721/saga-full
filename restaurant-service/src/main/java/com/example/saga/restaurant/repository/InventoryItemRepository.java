@@ -5,6 +5,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -22,5 +23,5 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, St
     // post-deduction count.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM InventoryItem i WHERE i.itemCode = :itemCode")
-    Optional<InventoryItem> findByItemCodeForUpdate(String itemCode);
+    Optional<InventoryItem> findByItemCodeForUpdate(@Param("itemCode") String itemCode);
 }
