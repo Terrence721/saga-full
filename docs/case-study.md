@@ -65,4 +65,4 @@ Two tradeoffs cost real debugging time rather than just design discussion, both 
 
 ## What's next
 
-The register/POS frontend is functionally complete — all 9 planned steps done, backend through frontend through tests through CI. An unscoped `reservation-service` addition remains the one open item on the board. See [todo.md](../todo.md) for the full phase-by-phase log.
+The register/POS frontend is functionally complete — all 9 planned steps done, backend through frontend through tests through CI. The `reservation-service` addition (issue [#16](https://github.com/Terrence721/saga-full/issues/16)) landed on 2026-10-27, completing the reservation saga alongside the original order → payment → restaurant flow. What remains is residual scope on already-landed work — a live Minikube run-through and end-to-end trace verification in Grafana. See [todo.md](../todo.md) for the full phase-by-phase log.
