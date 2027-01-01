@@ -1,4 +1,4 @@
-> **Status (Oct 2026):** Login/auth entrypoints and the register/POS login flow were removed (public site is order/reservation). Test totals: 350 backend (71 classes across 8 modules, last run 2026-12-31), 69 Vitest/RTL + 4 Playwright E2E frontend. Historical phase entries below still describe their original state.
+> **Status (Oct 2026):** Login/auth entrypoints and the register/POS login flow were removed (public site is order/reservation). Test totals: 350 backend (71 classes across 8 modules, last run 2026-12-31), 75 Vitest/RTL in 10 files + 6 Playwright E2E in 2 files frontend. Historical phase entries below still describe their original state.
 
 # 📝 TODO
 
