@@ -57,7 +57,7 @@ Saga orchestration is a common interview-whiteboard topic and an uncommon thing 
 ./gradlew :api-gateway-service:compileJava
 ```
 
-The whole stack — all 5 services plus Postgres and Kafka — runs as containers with one command:
+The whole stack — all 6 services plus Postgres and Kafka — runs as containers with one command:
 
 ```shell
 docker compose up -d --build

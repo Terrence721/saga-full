@@ -38,7 +38,7 @@ Tests use H2 (in-memory) and don't need this. To run a module against real infra
 docker compose up -d
 ```
 
-This brings up `postgres-db` and `kafka-broker` only — no per-service containers yet (see [todo.md](todo.md)). A schema-init script (`docker/init-schemas.sql`) creates each service's Postgres schema automatically on first startup.
+`docker-compose.yml` has no `profiles:` key, so this brings up the whole stack — `postgres-db`, `kafka-broker` and all six service containers. For `bootRun`-style development against individual modules, name the infra services instead: `docker compose up -d postgres-db kafka-broker`. (`POSTGRES_PASSWORD` and `JWT_SECRET` are required either way — compose interpolates every service in the file, including ones you did not name, and both are declared `${VAR:?…}`.) A schema-init script (`docker/init-schemas.sql`) creates each service's Postgres schema automatically on first startup.
 
 `postgres-db` maps to host port **5433**, not the standard 5432 — some dev machines already have another project's Postgres container bound to 5432. Activate the `postgres` profile and point at that port:
 
@@ -52,13 +52,13 @@ Tear down with `docker compose down` when done.
 
 ## Running the full stack (Docker)
 
-Each service module has its own `Dockerfile` (multi-stage: `eclipse-temurin:25-jdk` to build, `eclipse-temurin:25-jre` to run). `docker-compose.yml` wires up all five alongside Postgres and Kafka - the whole saga, containerized:
+Each service module has its own `Dockerfile` (six of them: multi-stage, `eclipse-temurin:25-jdk` to build, `eclipse-temurin:25-jre` to run). `docker-compose.yml` wires up all six alongside Postgres and Kafka - the whole saga, containerized:
 
 ```shell
 docker compose up -d --build
 ```
 
-This brings up `postgres-db`, `kafka-broker`, and all five services, in dependency order (each service waits on Postgres/Kafka's healthchecks before starting). The gateway is reachable at **`http://localhost:8090`**, not 8080 - this dev machine already has another project's proxy bound to 8080 (same reasoning as Postgres's 5433 remap above); the container's own internal port is still 8080, so this only affects host access. `user-service` has no HTTP port - it's gRPC-only, reachable inside the compose network at `user-service:9090`.
+This brings up `postgres-db`, `kafka-broker`, and all six services, in dependency order (each service waits on Postgres/Kafka's healthchecks before starting). The gateway is reachable at **`http://localhost:8090`**, not 8080 - this dev machine already has another project's proxy bound to 8080 (same reasoning as Postgres's 5433 remap above); the container's own internal port is still 8080, so this only affects host access. `reservation-service` is remapped the same way - host **`8184`**, container `8084`. `user-service` has no HTTP port - it's gRPC-only, published at host **`9090`** and reachable inside the compose network at `user-service:9090`.
 
 `JWT_SECRET` defaults to `local-dev-secret-change-me` if unset (matching the non-Docker `bootRun` launch configs) - override it via a real environment variable or an `.env` file for anything beyond local use.
 
