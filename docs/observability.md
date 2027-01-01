@@ -1,4 +1,4 @@
-<!-- Status (Oct 2026): Login/auth entrypoints and the register/POS login flow were removed; the public site is order/reservation. Test totals: 314 backend, 69 Vitest/RTL + 4 Playwright E2E frontend. Historical sections below may predate these changes. -->
+<!-- Status (Oct 2026): Login/auth entrypoints and the register/POS login flow were removed; the public site is order/reservation. Test totals: 350 backend (71 test classes in 8 modules), 75 Vitest/RTL in 10 files + 6 Playwright E2E in 2 files frontend. Historical sections below may predate these changes. -->
 # 📊 Observability Runbook
 
 Minimal, runnable triage playbook for the saga stack. Complements the Kubernetes manifests under

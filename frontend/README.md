@@ -8,7 +8,8 @@ Register/POS client for the Distributed Saga platform. React 19 + TypeScript, bu
 yarn install
 yarn dev       # http://localhost:5180
 yarn build     # type-check + production bundle
-yarn test      # Vitest + React Testing Library (20 tests)
+yarn test      # Vitest + React Testing Library (75 tests in 10 files)
+yarn test:e2e  # Playwright E2E against running stack (6 tests in 2 files)
 yarn lint      # oxlint
 ```
 
