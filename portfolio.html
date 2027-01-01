@@ -1193,7 +1193,7 @@
       partition assignments against the live broker — the thing every prior
       test run under a mocked or absent broker couldn't prove. Every service
       now runs as its own container too, not just its infra dependencies —
-      the full 7-container stack (5 services + Postgres + Kafka) starts with
+      the full 8-container stack (6 services + Postgres + Kafka) starts with
       one <code>docker compose up</code>, verified end to end including the
       saga's compensation path, not just the happy path.
     </p>
